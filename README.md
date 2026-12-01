@@ -16,8 +16,7 @@ in every workspace) without hunting through tabs.
 **On its own, in any Orca** (macOS, Linux, Windows):
 
 - **Status bar:** shows what your agents are doing: `Ready`, `Running a command · 1m 5s`,
-  `Needs you · fix-login`, `Done in 3m`, plus today's tokens (`Ready · 1.2M tok`). Hover for every
-  agent and the tokens per agent, click to jump to the one that needs you.
+  `Needs you · fix-login`, `Done in 3m`. Hover for every agent, click to jump to the one that needs you.
 - **⌘⌥J** (Ctrl+Alt+J elsewhere), or *Touchbar Claude: Jump to the agent that needs me* in the
   palette: goes straight to that agent's terminal.
 
@@ -48,7 +47,6 @@ Orca → Settings → Plugins → Touchbar Claude:
 | Setting | Default | |
 |---|---|---|
 | Show in the status bar | on | The status item above. |
-| Show today's tokens in the status bar | on | Tokens of the agent sessions active since midnight, from Orca's Agent Session History. |
 | Let the Touch Bar send slash commands | on | Off: the plugin ignores slash commands from the app. |
 | Let the Touch Bar answer permission prompts | on | Off: no prompt buttons, and answers are ignored. |
 
@@ -63,7 +61,6 @@ Orca shows this list before you approve the plugin, and again when a new version
 | `workspace:write` | Only `terminal.focus`: jumping to an agent's terminal. |
 | `terminal:read` | Only while an agent waits on you: reads the bottom of its terminal to find the prompt's choices. |
 | `terminal:send` | Only types a `/command` you tapped, or a choice (`1`–`9`) the prompt on screen offers, checked again right before typing. |
-| `history:read` | Only the token totals of today's sessions, for the status bar. Orca gives titles and counts, never the conversations. |
 | `settings:own` | The settings above. |
 
 The `agent.tool.*` hooks only observe: they return straight away and never change or block a

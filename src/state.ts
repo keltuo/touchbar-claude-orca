@@ -1,7 +1,6 @@
 // What the agents in Orca are doing, kept the way the Touchbar Claude app reads it.
 // Pure logic, no Orca or Node calls: src/worker.ts feeds it events and writes it out.
 import type { Prompt } from './prompt.ts'
-import { tokensText, tokensTooltip, type TokenSummary } from './usage.ts'
 
 export type AgentState = 'working' | 'blocked' | 'waiting' | 'done'
 export type Mood = 'idle' | 'working' | 'waiting' | 'done'
@@ -295,23 +294,7 @@ function where(row: AgentRow): string {
   return row.workspaceName || row.branch || row.title || ''
 }
 
-/** The status bar item. `tokens`: today's tokens, shown after the status (not while an agent needs you). */
-export function statusBar(
-  book: AgentBook,
-  now: number,
-  tokens?: TokenSummary | null
-): { text: string; tone: Tone; icon: Icon; tooltip: string } {
-  const bar = statusBarFor(book, now)
-  const t = tokensText(tokens)
-  const line = tokensTooltip(tokens)
-  return {
-    ...bar,
-    text: t && bar.icon !== 'bell' ? `${bar.text} · ${t}` : bar.text,
-    tooltip: line ? `${bar.tooltip}\n\n${line}` : bar.tooltip
-  }
-}
-
-function statusBarFor(book: AgentBook, now: number): { text: string; tone: Tone; icon: Icon; tooltip: string } {
+export function statusBar(book: AgentBook, now: number): { text: string; tone: Tone; icon: Icon; tooltip: string } {
   const rows = book.agents
   const waiting = rows.filter((r) => r.state === 'blocked' || r.state === 'waiting')
   const working = rows.filter((r) => r.state === 'working')
