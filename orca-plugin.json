@@ -11,11 +11,38 @@
   "repository": "https://github.com/keltuo/touchbar-claude-orca",
   "homepage": "https://github.com/keltuo/touchbar-claude-orca",
   "license": "MIT",
-  "icon": "assets/icon.png",
+  "icon": "docs/images/icon.png",
   "cover": {
-    "path": "assets/cover.png",
-    "alt": "Touchbar Claude for Orca: the mascot on a Touch Bar saying Needs you, Claude needs you in fix-login"
+    "path": "docs/images/cover.png",
+    "alt": "Touchbar Claude for Orca: the mascot on a Touch Bar saying Needs you, with Yes, Always and No buttons"
   },
+  "screenshots": [
+    {
+      "path": "docs/images/shot-prompt.png",
+      "alt": "Touch Bar: the mascot says Needs you, Claude needs you in auth, with Yes, Always and No buttons",
+      "caption": "Answer permission prompts from the Touch Bar"
+    },
+    {
+      "path": "docs/images/shot-agents.png",
+      "alt": "Touch Bar agents page: fix-login (Claude, needs you), api (Codex, working), docs (Claude, done), website (Claude, idle)",
+      "caption": "Every agent, one tap away"
+    },
+    {
+      "path": "docs/images/shot-working.png",
+      "alt": "Touch Bar: the mascot hammering, Wrangling, Running a command for 1m 5s across 3 sessions",
+      "caption": "Follows every agent in Orca"
+    },
+    {
+      "path": "docs/images/shot-commands.png",
+      "alt": "Touch Bar commands page: /compact, /context, /deploy, /review-pr, /model, /simplify",
+      "caption": "Slash commands, typed by Orca"
+    },
+    {
+      "path": "docs/images/shot-statusbar.png",
+      "alt": "Orca's status bar with the plugin's item: Running a command, 1m 0s",
+      "caption": "In Orca's status bar, with or without a Touch Bar"
+    }
+  ],
   "engines": {
     "orca": ">=1.4.259"
   },

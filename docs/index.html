@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Touchbar Claude for Orca</title>
+<meta name="description" content="Every agent Orca runs, on your MacBook Touch Bar and in Orca's status bar: jump to the agent that needs you, answer its permission prompt, send slash commands.">
+<meta property="og:title" content="Touchbar Claude for Orca">
+<meta property="og:description" content="Your Orca agents on the Touch Bar and in Orca's status bar.">
+<meta property="og:image" content="images/cover.png">
+<link rel="icon" href="images/icon.png">
+<!-- Page design follows the Touchbar Claude+ website by @SyedAliAsghar-512 (MIT):
+     https://syedaliasghar-512.github.io/touchbar-claude/ -->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0b0c;
+    --panel: #151517;
+    --panel-2: #1c1c1f;
+    --line: #2a2a2e;
+    --text: #f4f1ea;
+    --muted: #a3a09a;
+    --clay: #d97757;
+    --gold: #f2c14e;
+    --amber: #f9b533;
+    --sky: #6fb7e8;
+    --green: #8bd17c;
+    --radius: 14px;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--clay); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font: 0.92em var(--mono); background: var(--panel-2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+
+  header.top { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.01em; }
+  .brand svg { width: 30px; height: 22px; }
+  .gh { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: 14px; }
+  .gh:hover { border-color: var(--clay); text-decoration: none; }
+
+  .hero { padding: 48px 0 24px; text-align: center; }
+  .hero h1 { font-size: clamp(34px, 6vw, 60px); line-height: 1.05; margin: 0 0 16px; letter-spacing: -0.03em; }
+  .hero h1 em { font-style: normal; color: var(--clay); }
+  .hero p.lead { font-size: clamp(17px, 2.2vw, 20px); color: var(--muted); max-width: 700px; margin: 0 auto 28px; }
+  .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 15px; }
+  .btn.primary { background: var(--clay); color: #1e1e1e; }
+  .btn.ghost { border: 1px solid var(--line); color: var(--text); }
+  .btn:hover { text-decoration: none; filter: brightness(1.08); }
+
+  .thanks { margin: 36px auto 0; max-width: 820px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--clay); border-radius: var(--radius); padding: 16px 20px; color: var(--muted); font-size: 15px; }
+  .thanks b { color: var(--text); }
+
+  .device { margin: 36px auto 0; max-width: 1100px; background: linear-gradient(#1d1d20, #121214); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+  .touchbar { background: #000; border-radius: 8px; overflow: hidden; border: 1px solid #222; }
+  .touchbar img { display: block; width: 100%; height: auto; }
+  .caption { color: var(--muted); font-size: 13px; text-align: center; margin-top: 10px; }
+
+  section { padding: 64px 0 8px; }
+  h2 { font-size: clamp(26px, 3.6vw, 36px); letter-spacing: -0.02em; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 28px; max-width: 760px; }
+
+  .pages { display: grid; gap: 16px; }
+  .page { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .page h3 { margin: 0; font-size: 19px; display: flex; align-items: center; gap: 10px; }
+  .key { display: inline-grid; place-items: center; min-width: 34px; height: 26px; padding: 0 8px; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line); font-weight: 700; font-size: 14px; }
+  .page ul { margin: 0; padding-left: 18px; color: var(--muted); }
+  .page li { margin: 4px 0; }
+  .page li b { color: var(--text); font-weight: 600; }
+  .shot { background: #000; border-radius: 8px; border: 1px solid #222; overflow: hidden; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot.status { background: var(--panel-2); }
+  @media (min-width: 900px) {
+    .page { grid-template-columns: 340px 1fr; align-items: center; gap: 28px; padding: 26px; }
+  }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 14px; color: var(--muted); margin-top: 10px; }
+  .legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--c); }
+
+  .states { display: grid; gap: 10px; }
+  .state { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .state b { font-size: 14px; color: var(--muted); font-weight: 600; }
+  @media (min-width: 700px) { .state { grid-template-columns: 110px 1fr; align-items: center; } }
+
+  .steps { counter-reset: step; display: grid; gap: 14px; }
+  .steps > *, .pages > *, .page > *, .states > *, .state > * { min-width: 0; }
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .step h4 { margin: 0 0 10px; font-size: 16px; display: flex; gap: 10px; align-items: baseline; }
+  .step h4::before { counter-increment: step; content: counter(step); display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--clay); color: #1e1e1e; font-size: 13px; font-weight: 700; flex: none; }
+  .step p { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+  .code { position: relative; background: #0f0f11; border: 1px solid var(--line); border-radius: 10px; }
+  .code pre { margin: 0; padding: 14px 84px 14px 16px; overflow-x: auto; font: 14px/1.5 var(--mono); color: var(--text); }
+  .copy { position: absolute; top: 8px; right: 8px; font: 600 12px/1 -apple-system, sans-serif; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; cursor: pointer; }
+  .copy:hover { border-color: var(--clay); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  th, td { padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+  td.c, th.c { text-align: center; }
+  tr:last-child td { border-bottom: 0; }
+  .yes { color: var(--green); font-weight: 700; }
+  .note { color: var(--muted); font-size: 14px; margin-top: 10px; }
+  .table-scroll { overflow-x: auto; border-radius: var(--radius); }
+
+  .credits { display: grid; gap: 12px; }
+  @media (min-width: 900px) { .credits { grid-template-columns: repeat(3, 1fr); } }
+  .credit { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .credit h3 { margin: 0 0 6px; font-size: 17px; }
+  .credit p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  footer { margin-top: 72px; padding: 28px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  footer p { margin: 6px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 30 22" aria-hidden="true"><rect x="3" y="0" width="24" height="15" fill="#d97757"/><rect x="0" y="6" width="3" height="5" fill="#d97757"/><rect x="27" y="6" width="3" height="5" fill="#d97757"/><rect x="6" y="3" width="3" height="3" fill="#2a1b16"/><rect x="21" y="3" width="3" height="3" fill="#2a1b16"/><rect x="3" y="15" width="3" height="7" fill="#d97757"/><rect x="9" y="15" width="3" height="7" fill="#d97757"/><rect x="18" y="15" width="3" height="7" fill="#d97757"/><rect x="24" y="15" width="3" height="7" fill="#d97757"/></svg>
+      Touchbar Claude for Orca
+    </div>
+    <a class="gh" href="https://github.com/keltuo/touchbar-claude-orca">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+  </header>
+
+  <div class="hero">
+    <h1>Your Orca agents, <em>on your Touch Bar</em></h1>
+    <p class="lead">An <a href="https://github.com/stablyai/orca">Orca</a> plugin that follows every agent Orca runs: Claude, Codex and the rest, in every workspace. It jumps you to the one that needs you, answers its permission prompt from the Touch Bar, and sends slash commands straight into its terminal.</p>
+    <div class="cta">
+      <a class="btn primary" href="#install">Install</a>
+      <a class="btn ghost" href="https://github.com/keltuo/touchbar-claude-orca">View on GitHub</a>
+    </div>
+    <div class="thanks">
+      <b>A thank-you first.</b> This is an add-on to <b><a href="https://github.com/SyedAliAsghar-512/touchbar-claude">Touchbar Claude+</a> by <a href="https://github.com/SyedAliAsghar-512">@SyedAliAsghar-512</a></b>, the Touch Bar app it talks to, which builds on the original <a href="https://github.com/nokzon/touchbar-claude">Touchbar Claude</a> by <a href="https://github.com/nokzon">Janelle Tan</a>. The app, the mascot and its animations are their work. This plugin adds the Orca side. <a href="#credits">Credits</a>
+    </div>
+    <div class="device">
+      <div class="touchbar"><img src="images/strip-prompt.png" alt="The Touch Bar: the mascot says Needs you, Claude needs you in auth, with Yes, Always and No buttons and the four page buttons"></div>
+    </div>
+    <p class="caption">An agent in Orca asks for permission: answer it from the Touch Bar</p>
+  </div>
+
+  <section id="features">
+    <h2>What it adds</h2>
+    <p class="sub">With the Touchbar Claude+ app on a MacBook Pro with a Touch Bar. The page switcher on the right gets a fourth button, Agents.</p>
+    <div class="pages">
+      <div class="page">
+        <div>
+          <h3><span class="key" aria-hidden="true">?</span> Permission prompts</h3>
+          <ul>
+            <li>When an agent asks, its choices show up next to the mascot: <b>Yes</b>, <b>Always</b>, <b>No</b></li>
+            <li><b>Tap one</b> and it's typed into that agent's terminal</li>
+            <li>Only while that very prompt is on screen. The plugin reads the screen again just before typing</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="images/strip-prompt.png" alt="Needs you with Yes, Always and No buttons"></div>
+      </div>
+      <div class="page">
+        <div>
+          <h3><span class="key" aria-hidden="true">▤</span> Agents</h3>
+          <ul>
+            <li><b>One button per agent</b>, in Orca and in Terminal, coloured by state</li>
+            <li><b>Tap one</b> to jump straight to its terminal</li>
+            <li>The ones that need you come first</li>
+          </ul>
+        </div>
+        <div>
+          <div class="shot"><img src="images/strip-agents.png" alt="Agents page: fix-login (Claude, needs you), api (Codex, working), docs (Claude, done), website (Claude, idle)"></div>
+          <div class="legend">
+            <span style="--c:var(--amber)">Needs you</span>
+            <span style="--c:var(--clay)">Working</span>
+            <span style="--c:var(--green)">Done</span>
+            <span style="--c:#5c5c5c">Idle</span>
+          </div>
+        </div>
+      </div>
+      <div class="page">
+        <div>
+          <h3><span class="key" aria-hidden="true">◼︎</span> Status</h3>
+          <ul>
+            <li>The mascot follows <b>every agent in Orca</b>, not just one terminal</li>
+            <li><i>Needs you</i> names the workspace that's waiting</li>
+            <li><b>Tap</b> to go straight to that agent's terminal, not just the Orca window</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="images/strip-working.png" alt="The mascot hammering: Running a command, 1m 5s, 3 sessions"></div>
+      </div>
+      <div class="page">
+        <div>
+          <h3><span class="key" aria-hidden="true">/</span> Commands</h3>
+          <ul>
+            <li>Typed by Orca into the <b>Claude agent of the workspace you're looking at</b></li>
+            <li><b>No Accessibility permission</b> needed for Orca sessions</li>
+            <li>Lists that workspace's own <code>.claude/commands</code> and skills too</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="images/strip-commands.png" alt="Commands page: /compact, /context, /deploy, /review-pr, /model, /simplify"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="statusbar">
+    <h2>In Orca's status bar, too</h2>
+    <p class="sub">The plugin works on its own in any Orca, with or without a Touch Bar: a status item says what your agents are doing (<i>Running a command · 1m 5s</i>, <i>Needs you · fix-login</i>, <i>Done in 3m</i>). Hover it for every agent, and click it or press <b>⌘⌥J</b> (Ctrl+Alt+J elsewhere) to jump to the one that needs you.</p>
+    <div class="shot status"><img src="images/strip-statusbar.png" alt="Orca's status bar with the plugin's item: Running a command, 1m 0s"></div>
+  </section>
+
+  <section id="states">
+    <h2>What the mascot does</h2>
+    <p class="sub">The original animations by Janelle Tan, now for every agent in Orca.</p>
+    <div class="states">
+      <div class="state"><b>Ready</b><div class="shot"><img src="images/strip-ready.png" alt="Ready, waiting for your prompt"></div></div>
+      <div class="state"><b>Building</b><div class="shot"><img src="images/strip-working.png" alt="Building: running a command"></div></div>
+      <div class="state"><b>Needs you</b><div class="shot"><img src="images/strip-prompt.png" alt="Needs you, with the prompt's choices"></div></div>
+      <div class="state"><b>Done</b><div class="shot"><img src="images/strip-done.png" alt="Done, finished in 3m 12s"></div></div>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <h2>What it can do, and nothing more</h2>
+    <p class="sub">Orca shows this list before you approve the plugin, and again if a new version asks for more. The plugin has no network access, and nothing leaves your Mac.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Access</th><th>What for</th></tr></thead>
+        <tbody>
+          <tr><td>Runs its own code</td><td>A small Node worker, with no dependencies and no build step. The source is in <a href="https://github.com/keltuo/touchbar-claude-orca/tree/main/src"><code>src/</code></a>.</td></tr>
+          <tr><td>Agent and workspace status</td><td>What each agent is doing, and in which workspace and branch.</td></tr>
+          <tr><td>Focus a terminal</td><td>Jump to an agent when you tap.</td></tr>
+          <tr><td>Read a terminal</td><td>Only while an agent waits on you: reads the prompt's choices.</td></tr>
+          <tr><td>Type into a terminal</td><td>Only a <code>/command</code> you tapped, or a choice that the prompt on screen offers.</td></tr>
+          <tr><td>Its own settings</td><td>Turn the status item, slash commands and prompt answers on or off in Orca → Settings → Plugins.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <p class="sub">The plugin alone gives you the status item and the shortcut, in any Orca. For the Touch Bar you also need the app, on a MacBook Pro with a Touch Bar, with Xcode or the Command Line Tools (<code>xcode-select --install</code>).</p>
+    <div class="steps">
+      <div class="step">
+        <h4>Install the plugin in Orca</h4>
+        <div class="code"><pre>orca plugin install keltuo/touchbar-claude-orca</pre><button class="copy" type="button">Copy</button></div>
+        <p>Or find <b>Touchbar Claude</b> in Orca's plugin directory. Orca lists the access it asks for and installs it only when you approve.</p>
+      </div>
+      <div class="step">
+        <h4>Get the Touch Bar app</h4>
+        <div class="code"><pre>git clone -b orca-support https://github.com/keltuo/touchbar-claude.git
+cd touchbar-claude</pre><button class="copy" type="button">Copy</button></div>
+        <p>Touchbar Claude+ with Orca support. Until that support is merged into <a href="https://github.com/SyedAliAsghar-512/touchbar-claude">SyedAliAsghar-512/touchbar-claude</a>, it lives on this branch.</p>
+      </div>
+      <div class="step">
+        <h4>Build, install and start it at login</h4>
+        <div class="code"><pre>./install.sh --login</pre><button class="copy" type="button">Copy</button></div>
+        <p>Builds the app, adds the Claude Code hooks (with a backup of your settings), and offers to install the plugin if you skipped step 1. From then on the app appears whenever Claude or an Orca agent is running.</p>
+      </div>
+    </div>
+    <p class="note">Update the plugin: <code>orca plugin update keltuo.touchbar-claude</code> · Remove it: <code>orca plugin uninstall keltuo.touchbar-claude</code></p>
+  </section>
+
+  <section id="credits">
+    <h2>Credits</h2>
+    <p class="sub">Built on the work of others. Thank you.</p>
+    <div class="credits">
+      <div class="credit">
+        <h3><a href="https://github.com/SyedAliAsghar-512/touchbar-claude">Touchbar Claude+</a></h3>
+        <p>by <a href="https://github.com/SyedAliAsghar-512">@SyedAliAsghar-512</a>. The Touch Bar app this plugin exists for, with its slash command bar, Stats page, Claude app support, and <a href="https://syedaliasghar-512.github.io/touchbar-claude/">the website</a> this page is modelled on.</p>
+      </div>
+      <div class="credit">
+        <h3><a href="https://github.com/nokzon/touchbar-claude">Touchbar Claude</a></h3>
+        <p>by <a href="https://github.com/nokzon">Janelle Tan</a>. The original app: the mascot, its animations and the session tracking. Every picture on this page is drawn with that code.</p>
+      </div>
+      <div class="credit">
+        <h3><a href="https://github.com/stablyai/orca">Orca</a></h3>
+        <p>by Stably AI. The agent workspace, and the plugin API this builds on.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Touchbar Claude for Orca adds the Orca side to <a href="https://github.com/SyedAliAsghar-512/touchbar-claude">Touchbar Claude+</a> by <a href="https://github.com/SyedAliAsghar-512">@SyedAliAsghar-512</a>, built on <a href="https://github.com/nokzon/touchbar-claude">Touchbar Claude</a> by <a href="https://github.com/nokzon">Janelle Tan</a>.</p>
+    <p>MIT License. Runs entirely on your machine and makes no network requests. Not affiliated with Anthropic or Stably AI.</p>
+  </footer>
+</div>
+<script>
+  document.querySelectorAll('.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var text = b.parentElement.querySelector('pre').innerText;
+      var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1400); };
+      if (navigator.clipboard) { navigator.clipboard.writeText(text).then(done, function () {}); }
+    });
+  });
+</script>
+</body>
+</html>

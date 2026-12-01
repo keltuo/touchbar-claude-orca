@@ -1,6 +1,14 @@
 # Touchbar Claude for Orca
 
-<img src="assets/cover.png" width="640" alt="The Touchbar Claude mascot on a Touch Bar: Needs you, Claude needs you in fix-login">
+> **A thank-you first.** This plugin is an add-on to
+> **[Touchbar Claude+](https://github.com/SyedAliAsghar-512/touchbar-claude) by [@SyedAliAsghar-512](https://github.com/SyedAliAsghar-512)**,
+> the Touch Bar app it talks to, which in turn builds on the original
+> [Touchbar Claude](https://github.com/nokzon/touchbar-claude) by [Janelle Tan](https://github.com/nokzon).
+> The app, the mascot and its animations are their work. This plugin only adds the Orca side. See [Credits](#credits).
+
+<img src="docs/images/cover.png" width="640" alt="The Touchbar Claude mascot on a Touch Bar: Needs you, with Yes, Always and No buttons">
+
+**Website:** https://keltuo.github.io/touchbar-claude-orca/
 
 Follow every agent [Orca](https://github.com/stablyai/orca) runs (Claude, Codex and the others,
 in every workspace) without hunting through tabs.
@@ -12,7 +20,7 @@ in every workspace) without hunting through tabs.
 - **⌘⌥J** (Ctrl+Alt+J elsewhere), or *Touchbar Claude: Jump to the agent that needs me* in the
   palette: goes straight to that agent's terminal.
 
-**With the [Touchbar Claude](https://github.com/SyedAliAsghar-512/touchbar-claude) app on a MacBook Pro with a Touch Bar:**
+**With the [Touchbar Claude+](https://github.com/SyedAliAsghar-512/touchbar-claude) app on a MacBook Pro with a Touch Bar:**
 
 - The animated mascot follows your Orca agents: Building, Needs you, Done.
 - **Tap** it to jump to the agent's terminal.
@@ -29,6 +37,8 @@ Or install only the plugin:
 ```sh
 orca plugin install keltuo/touchbar-claude-orca   # Orca lists what it needs and asks you first
 ```
+
+<img src="docs/images/shot-agents.png" width="640" alt="Touch Bar agents page: fix-login (Claude, needs you), api (Codex, working), docs (Claude, done), website (Claude, idle)">
 
 ## Settings
 
@@ -88,6 +98,17 @@ orca plugin logs local.touchbar-claude   # keltuo.touchbar-claude when installed
 
 `TOUCHBAR_CLAUDE_BRIDGE_DIR` moves the bridge folder, for both the worker and the app.
 
+The icon, cover, screenshots and the website's pictures (`docs/images`) are drawn with the app's
+own code. To redraw them:
+
+```sh
+orca plugin shot keltuo.touchbar-claude --status-bar --out /tmp/status-bar.png   # while an agent works
+sh scripts/render-art.sh /path/to/touchbar-claude /tmp/status-bar.png           # a checkout with Orca support
+```
+
+The website is `docs/index.html`, served by GitHub Pages (Settings → Pages → Deploy from a branch:
+`main`, folder `/docs`).
+
 Installed from the Orca plugin directory or GitHub, the plugin's key is `keltuo.touchbar-claude`.
 
 ## Release
@@ -105,4 +126,18 @@ within an hour.
 ones), keys and tokens, files the plugin directory refuses, and the private words in a local,
 untracked `.release-denylist`. The release script lists the one-time setup it needs.
 
-MIT licensed.
+## Credits
+
+- **[Touchbar Claude+](https://github.com/SyedAliAsghar-512/touchbar-claude)** by
+  **[@SyedAliAsghar-512](https://github.com/SyedAliAsghar-512)**: the Touch Bar app this plugin
+  exists for, with its slash command bar, Stats page and Claude app support. This project's web
+  page follows the design of [its website](https://syedaliasghar-512.github.io/touchbar-claude/).
+- **[Touchbar Claude](https://github.com/nokzon/touchbar-claude)** by
+  **[Janelle Tan](https://github.com/nokzon)**: the original Touch Bar app, the mascot and its
+  animations, and the session tracking. The icon, cover and screenshots here are drawn with that
+  code (`scripts/render-art.sh`).
+- **[Orca](https://github.com/stablyai/orca)** by Stably AI, and its plugin API.
+
+This plugin adds the Orca side: the worker in `src/`, and the app's Orca support. Thank you all.
+
+MIT licensed, like the apps it builds on (see `LICENSE`).
