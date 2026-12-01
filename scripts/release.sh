@@ -53,6 +53,8 @@ read -r yes </dev/tty || yes=""
 case "$yes" in y|Y|yes) ;; *) echo "Nothing pushed."; exit 0 ;; esac
 
 git tag -a "v$VERSION" -m "v$VERSION"
+# The tag is public too (its tagger): check it before it leaves.
+sh scripts/privacy-check.sh HEAD || { git tag -d "v$VERSION" >/dev/null; die "privacy check failed on the tag: nothing was pushed"; }
 git push origin main "v$VERSION"
 repo=$(git remote get-url origin | sed -E 's#^(git@github.com:|https://github.com/)##; s#\.git$##')
 echo "Released. Listing status: https://orca.dev/plugins/$repo"

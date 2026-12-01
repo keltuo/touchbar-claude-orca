@@ -1,7 +1,7 @@
 #!/bin/sh
 # Checks a commit and its whole history before it goes to a PUBLIC repository: every file in every
-# commit (text, and the strings inside images and other binaries), every commit message, and every
-# author and committer.
+# commit (text, and the strings inside images and other binaries), every commit message, every
+# author and committer, and the tagger and message of annotated tags on those commits.
 #
 #   sh scripts/privacy-check.sh <commit> [<base>]   exit 0: clean; exit 1: prints each hit
 #
@@ -90,6 +90,23 @@ for c in $(git rev-list "$range"); do
       while IFS= read -r l; do hit "$short $path:$l"; done
     printf '%s\n' "$text" | LC_ALL=C grep -o -E "$EMAIL" | grep -v -i -E "$ALLOWED" | sort -u |
       while IFS= read -r e; do hit "$short $path: e-mail address $e"; done
+  done
+done
+
+# Annotated tags on these commits are published too: their tagger and message.
+for c in $(git rev-list "$range"); do
+  for t in $(git tag --points-at "$c"); do
+    [ "$(git cat-file -t "refs/tags/$t")" = tag ] || continue   # a lightweight tag carries nothing
+    who=$(git for-each-ref --format='%(taggername) %(taggeremail)' "refs/tags/$t")
+    if [ -z "$PUBLIC" ] || [ "$who" != "$PUBLIC" ]; then
+      printf '%s\n' "$who" | grep -q -i -E -f "$pats" && hit "tag $t tagger: $who"
+      printf '%s\n' "$who" | grep -o -E "$EMAIL" | grep -v -i -E "$ALLOWED" | sort -u |
+        while IFS= read -r e; do hit "tag $t tagger: e-mail address $e (not the public identity)"; done
+    fi
+    msg=$(git for-each-ref --format='%(contents)' "refs/tags/$t")
+    printf '%s\n' "$msg" | grep -i -E -f "$pats" | while IFS= read -r l; do hit "tag $t message: $l"; done
+    printf '%s\n' "$msg" | grep -o -E "$EMAIL" | grep -v -i -E "$ALLOWED" | sort -u |
+      while IFS= read -r e; do hit "tag $t message: e-mail address $e"; done
   done
 done
 
