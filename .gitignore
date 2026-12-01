@@ -1,0 +1,5 @@
+node_modules/
+.orca/
+
+# Private words for scripts/privacy-check.sh (names what must not be published)
+.release-denylist

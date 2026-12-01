@@ -1,0 +1,115 @@
+{
+  "manifestVersion": 2,
+  "id": "touchbar-claude",
+  "name": "Touchbar Claude",
+  "version": "0.2.0",
+  "description": "Follow every agent Orca runs from Orca's status bar, and from the MacBook Touch Bar with the Touchbar Claude app: jump to the agent that needs you, answer its permission prompt, send slash commands.",
+  "author": {
+    "name": "keltuo",
+    "url": "https://github.com/keltuo"
+  },
+  "repository": "https://github.com/keltuo/touchbar-claude-orca",
+  "homepage": "https://github.com/keltuo/touchbar-claude-orca",
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.png",
+    "alt": "Touchbar Claude for Orca: the mascot on a Touch Bar saying Needs you, Claude needs you in fix-login"
+  },
+  "engines": {
+    "orca": ">=1.4.259"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "events": [
+      {
+        "on": "agent.status.changed"
+      },
+      {
+        "on": "workspace.changed"
+      },
+      {
+        "on": "workspace.removed"
+      }
+    ],
+    "hooks": [
+      {
+        "event": "agent.tool.before"
+      },
+      {
+        "event": "agent.tool.after"
+      }
+    ],
+    "commands": [
+      {
+        "id": "touchbar-claude.jump",
+        "title": "Touchbar Claude: Jump to the agent that needs me"
+      },
+      {
+        "id": "touchbar-claude.status",
+        "title": "Touchbar Claude: Show agent status"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "mascot",
+        "text": "Ready",
+        "icon": "bot",
+        "tone": "neutral",
+        "tooltip": "Touchbar Claude",
+        "command": "touchbar-claude.jump"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "touchbar-claude.jump",
+        "key": "Mod+Alt+J"
+      }
+    ],
+    "settings": [
+      {
+        "key": "showStatusBar",
+        "title": "Show in the status bar",
+        "description": "What your agents are doing (Ready, Running a command, Needs you, Done). Click it to jump to the agent that needs you.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "sendCommands",
+        "title": "Let the Touch Bar send slash commands",
+        "description": "Tapping a command on the Touch Bar types it into the Claude agent of the workspace you are looking at. Only /commands are ever typed.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "answerPrompts",
+        "title": "Let the Touch Bar answer permission prompts",
+        "description": "When an agent asks for permission, the Touch Bar shows its choices (Yes, Always, No) and types the one you tap, only while that prompt is on screen.",
+        "type": "boolean",
+        "default": true
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "terminal:send"
+    },
+    {
+      "kind": "terminal:read"
+    },
+    {
+      "kind": "settings:own"
+    }
+  ]
+}
