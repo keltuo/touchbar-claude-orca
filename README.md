@@ -30,23 +30,70 @@ in every workspace) without hunting through tabs.
 - **Slash commands:** go into the Claude agent of the workspace you're looking at. Orca types them, so no macOS Accessibility permission is needed.
 - **Stats page:** your Claude and Codex plan usage (5 hours and week, with reset times), the same numbers Orca's status bar shows, plus context and today's tokens, prompts and sessions, Orca's agents included.
 
-Install the app with its `./install.sh`. It offers to install this plugin too. Until Orca support
-is merged there, it's on the `orca-support` branch of
-[keltuo/touchbar-claude](https://github.com/keltuo/touchbar-claude/tree/orca-support).
+## Install
 
-**Keep the app up to date** as well as the plugin: the Touch Bar side lives in the app. Newer versions
-react to a permission prompt the moment Orca sees it, and name the session that asks next to the
-Yes / Always / No buttons.
+You need [Orca](https://github.com/stablyai/orca). For the Touch Bar you also need a MacBook Pro with a
+Touch Bar and Apple's Command Line Tools.
 
-```sh
-cd touchbar-claude && git pull && ./install.sh --login
-```
-
-Or install only the plugin:
+**1. The plugin, in Orca.** Orca → Settings → Plugins → find **Touchbar Claude** → Install. Or:
 
 ```sh
-orca plugin install keltuo/touchbar-claude-orca   # Orca lists what it needs and asks you first
+orca plugin install keltuo/touchbar-claude-orca
 ```
+
+Orca lists the access it asks for and installs it only when you approve. On its own, that gives you
+the status item and the palette command, in any Orca.
+
+**2. The Touch Bar app**, on a MacBook Pro with a Touch Bar:
+
+```sh
+xcode-select --install     # once, if you don't have the Command Line Tools yet
+git clone -b orca-support https://github.com/keltuo/touchbar-claude.git
+cd touchbar-claude
+./install.sh --login
+```
+
+`install.sh` builds the app, adds the Claude Code hooks (it backs up `~/.claude/settings.json` first)
+and starts the app now and at every login. It asks two things:
+
+- **Chain them?** when you already have a status line (Orca sets one). Answer **y**: the Stats page
+  then gets live plan usage. Yours keeps working as before.
+- **Allow it?** to install or update this plugin. If you installed it from Orca's directory in
+  step 1, it updates that copy and never adds a second one.
+
+The app lives on the `orca-support` branch of
+[keltuo/touchbar-claude](https://github.com/keltuo/touchbar-claude/tree/orca-support) until Orca
+support is merged into [Touchbar Claude+](https://github.com/SyedAliAsghar-512/touchbar-claude).
+macOS asks for the Accessibility permission only if you type slash commands into apps other than
+Orca.
+
+## Update
+
+- **Plugin:** Orca → Settings → Plugins → Update, or `orca plugin update keltuo.touchbar-claude`.
+- **App** (the Touch Bar side: newer versions react to a permission prompt the moment Orca sees it,
+  and name the session that asks):
+
+  ```sh
+  cd touchbar-claude && git pull && ./install.sh --login
+  ```
+
+## Uninstall
+
+- **Everything:**
+
+  ```sh
+  cd touchbar-claude && ./install.sh --uninstall
+  ```
+
+  It removes the Orca plugin, the Claude Code hooks, the status line (or puts back the one you had),
+  the login item and `~/.claude/claudebar`. The app was built inside that folder, so delete the
+  `touchbar-claude` folder afterwards to remove it too. You can also turn Touchbar Claude off in
+  System Settings → Privacy & Security → Accessibility.
+- **Only the plugin:** Orca → Settings → Plugins → Uninstall, or
+  `orca plugin uninstall keltuo.touchbar-claude`. The app keeps following Claude Code in Terminal.
+
+Install the plugin only once: a copy from Orca's directory (`keltuo.touchbar-claude`) and one from a
+folder (`local.touchbar-claude`) clash, and Orca stops both.
 
 <img src="docs/images/shot-stats.png" width="640" alt="Touch Bar Stats page: Claude 5 hours 38%, week 22%, Codex 4% and 6%, context 234k of 1M">
 

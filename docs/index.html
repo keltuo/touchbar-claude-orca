@@ -258,26 +258,61 @@
 
   <section id="install">
     <h2>Install</h2>
-    <p class="sub">The plugin alone gives you the status item and the shortcut, in any Orca. For the Touch Bar you also need the app, on a MacBook Pro with a Touch Bar, with Xcode or the Command Line Tools (<code>xcode-select --install</code>).</p>
+    <p class="sub">You need <a href="https://github.com/stablyai/orca">Orca</a>. The plugin alone gives you the status item and the palette command, in any Orca. For the Touch Bar you also need the app, on a MacBook Pro with a Touch Bar.</p>
     <div class="steps">
       <div class="step">
         <h4>Install the plugin in Orca</h4>
         <div class="code"><pre>orca plugin install keltuo/touchbar-claude-orca</pre><button class="copy" type="button">Copy</button></div>
-        <p>Or find <b>Touchbar Claude</b> in Orca's plugin directory. Orca lists the access it asks for and installs it only when you approve.</p>
+        <p>Or Orca → Settings → Plugins → find <b>Touchbar Claude</b> → Install. Orca lists the access it asks for and installs it only when you approve.</p>
       </div>
       <div class="step">
         <h4>Get the Touch Bar app</h4>
-        <div class="code"><pre>git clone -b orca-support https://github.com/keltuo/touchbar-claude.git
+        <div class="code"><pre>xcode-select --install
+git clone -b orca-support https://github.com/keltuo/touchbar-claude.git
 cd touchbar-claude</pre><button class="copy" type="button">Copy</button></div>
-        <p>Touchbar Claude+ with Orca support. Until that support is merged into <a href="https://github.com/SyedAliAsghar-512/touchbar-claude">SyedAliAsghar-512/touchbar-claude</a>, it lives on this branch.</p>
+        <p>The first line installs Apple's Command Line Tools, once, if you don't have them yet. This is Touchbar Claude+ with Orca support, on this branch until it's merged into <a href="https://github.com/SyedAliAsghar-512/touchbar-claude">SyedAliAsghar-512/touchbar-claude</a>.</p>
       </div>
       <div class="step">
         <h4>Build, install and start it at login</h4>
         <div class="code"><pre>./install.sh --login</pre><button class="copy" type="button">Copy</button></div>
-        <p>Builds the app, adds the Claude Code hooks (with a backup of your settings), and offers to install the plugin if you skipped step 1. From then on the app appears whenever Claude or an Orca agent is running.</p>
+        <p>Builds the app, adds the Claude Code hooks (with a backup of your settings) and starts it now and at every login. It asks two things:</p>
+        <p><b>Chain them?</b> when you already have a status line (Orca sets one). Answer <b>y</b>: the Stats page then gets live plan usage, and yours keeps working as before. <b>Allow it?</b> to install or update the plugin. If you installed it in step 1, it updates that copy and never adds a second one.</p>
+        <p>macOS asks for the Accessibility permission only if you type slash commands into apps other than Orca.</p>
       </div>
     </div>
-    <p class="note">Update the plugin: <code>orca plugin update keltuo.touchbar-claude</code> · Update the app: <code>git pull &amp;&amp; ./install.sh --login</code> in its folder · Remove the plugin: <code>orca plugin uninstall keltuo.touchbar-claude</code></p>
+  </section>
+
+  <section id="update">
+    <h2>Update</h2>
+    <p class="sub">Keep both up to date. The Touch Bar side lives in the app: newer versions react to a permission prompt the moment Orca sees it, and name the session that asks.</p>
+    <div class="steps">
+      <div class="step">
+        <h4>The plugin</h4>
+        <div class="code"><pre>orca plugin update keltuo.touchbar-claude</pre><button class="copy" type="button">Copy</button></div>
+        <p>Or Orca → Settings → Plugins → Update.</p>
+      </div>
+      <div class="step">
+        <h4>The app</h4>
+        <div class="code"><pre>cd touchbar-claude &amp;&amp; git pull &amp;&amp; ./install.sh --login</pre><button class="copy" type="button">Copy</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="uninstall">
+    <h2>Uninstall</h2>
+    <div class="steps">
+      <div class="step">
+        <h4>Everything</h4>
+        <div class="code"><pre>cd touchbar-claude &amp;&amp; ./install.sh --uninstall</pre><button class="copy" type="button">Copy</button></div>
+        <p>Removes the Orca plugin, the Claude Code hooks, the status line (or puts back the one you had), the login item and <code>~/.claude/claudebar</code>. The app was built inside the <code>touchbar-claude</code> folder, so delete the folder afterwards to remove it too. You can also turn Touchbar Claude off in System Settings → Privacy &amp; Security → Accessibility.</p>
+      </div>
+      <div class="step">
+        <h4>Only the plugin</h4>
+        <div class="code"><pre>orca plugin uninstall keltuo.touchbar-claude</pre><button class="copy" type="button">Copy</button></div>
+        <p>Or Orca → Settings → Plugins → Uninstall. The app keeps following Claude Code in Terminal.</p>
+      </div>
+    </div>
+    <p class="note">Install the plugin only once: a copy from Orca's directory and one from a folder clash, and Orca stops both.</p>
   </section>
 
   <section id="credits">
