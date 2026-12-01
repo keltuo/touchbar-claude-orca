@@ -17,8 +17,9 @@ in every workspace) without hunting through tabs.
 
 - **Status bar:** shows what your agents are doing: `Ready`, `Running a command · 1m 5s`,
   `Needs you · fix-login`, `Done in 3m`. Hover for every agent, click to jump to the one that needs you.
-- **⌘⌥J** (Ctrl+Alt+J elsewhere), or *Touchbar Claude: Jump to the agent that needs me* in the
-  palette: goes straight to that agent's terminal.
+- *Touchbar Claude: Jump to the agent that needs me* in the command palette goes straight to that
+  agent's terminal. The plugin binds no keyboard shortcut of its own, so it never clashes with yours
+  or another plugin's.
 
 **With the [Touchbar Claude+](https://github.com/SyedAliAsghar-512/touchbar-claude) app on a MacBook Pro with a Touch Bar:**
 

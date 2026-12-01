@@ -44,7 +44,7 @@
     },
     {
       "path": "docs/images/shot-statusbar.png",
-      "alt": "Orca's status bar with the plugin's item: Running a command, 1m 0s",
+      "alt": "Orca's status bar with the plugin's item: Needs you, orca-support",
       "caption": "In Orca's status bar, with or without a Touch Bar"
     }
   ],
@@ -92,12 +92,6 @@
         "tone": "neutral",
         "tooltip": "Touchbar Claude",
         "command": "touchbar-claude.jump"
-      }
-    ],
-    "keybindings": [
-      {
-        "command": "touchbar-claude.jump",
-        "key": "Mod+Alt+J"
       }
     ],
     "settings": [

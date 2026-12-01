@@ -207,7 +207,7 @@ if let path = statusBarShot, let img = NSImage(contentsOfFile: path),
     let crop = cg.cropping(to: CGRect(x: CGFloat(cg.width) - cropW, y: 0, width: cropW, height: CGFloat(cg.height)))!
     png(Int(W), Int(H), "shot-statusbar.png") { c in
         c.setFillColor(bg); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
-        headline("In Orca's status bar, too", "Any Orca, with or without a Touch Bar. Click it, or press ⌘⌥J, to jump to the agent")
+        headline("In Orca's status bar, too", "Any Orca, with or without a Touch Bar. Click it to jump to the agent that needs you")
         let k: CGFloat = 2.6
         let r = CGRect(x: (W - cropW * k) / 2, y: 520, width: cropW * k, height: CGFloat(cg.height) * k)
         rounded(c, r.insetBy(dx: -40, dy: -40), 28, fill: panel, stroke: line)
