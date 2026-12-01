@@ -18,6 +18,11 @@ die() { echo "release: $*" >&2; exit 1; }
 echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || die "usage: sh scripts/release.sh <version, e.g. 0.2.1>"
 git diff --quiet && git diff --cached --quiet || die "commit or stash your changes first"
 [ "$(git rev-parse --abbrev-ref HEAD)" = main ] || die "release from main"
+# Release only what GitHub has, plus nothing: a stale clone would tag old content (and a published
+# tag can never move again).
+git fetch -q origin main || die "can't reach origin to check you're up to date"
+[ "$(git rev-list --count HEAD..origin/main)" = 0 ] || die "origin/main has commits you don't have: run git pull --ff-only first"
+[ "$(git rev-list --count origin/main..HEAD)" = 0 ] || die "you have commits that aren't on origin/main: push them first"
 git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null && die "v$VERSION exists already; a published version never changes"
 [ -f .release-denylist ] || echo "release: warning: no .release-denylist, so only the generic checks run" >&2
 
@@ -55,6 +60,7 @@ case "$yes" in y|Y|yes) ;; *) echo "Nothing pushed."; exit 0 ;; esac
 git tag -a "v$VERSION" -m "v$VERSION"
 # The tag is public too (its tagger): check it before it leaves.
 sh scripts/privacy-check.sh HEAD || { git tag -d "v$VERSION" >/dev/null; die "privacy check failed on the tag: nothing was pushed"; }
-git push origin main "v$VERSION"
+# Both or neither: a rejected main must not leave a published tag behind.
+git push --atomic origin main "v$VERSION" || { git tag -d "v$VERSION" >/dev/null; die "push failed: nothing was published (the version commit stays local)"; }
 repo=$(git remote get-url origin | sed -E 's#^(git@github.com:|https://github.com/)##; s#\.git$##')
 echo "Released. Listing status: https://orca.dev/plugins/$repo"
