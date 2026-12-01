@@ -57,6 +57,15 @@
   .btn.ghost { border: 1px solid var(--line); color: var(--text); }
   .btn:hover { text-decoration: none; filter: brightness(1.08); }
 
+  .get { margin: 36px auto 0; max-width: 820px; text-align: left; background: var(--panel); border: 2px solid var(--clay); border-radius: var(--radius); padding: 20px 22px; }
+  .get h3 { margin: 0 0 4px; font-size: 20px; }
+  .get > p { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
+  .get-grid { display: grid; gap: 14px; }
+  .get-grid > * { min-width: 0; }
+  .get h4 { margin: 0 0 8px; font-size: 16px; display: flex; gap: 10px; align-items: baseline; }
+  .get h4 .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--clay); color: #1e1e1e; font-size: 13px; font-weight: 700; flex: none; }
+  .get .hint { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+  .get .more { margin: 14px 0 0; font-size: 14px; }
   .thanks { margin: 36px auto 0; max-width: 820px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--clay); border-radius: var(--radius); padding: 16px 20px; color: var(--muted); font-size: 15px; }
   .thanks b { color: var(--text); }
 
@@ -138,8 +147,26 @@
     <h1>Your Orca agents, <em>on your Touch Bar</em></h1>
     <p class="lead">An <a href="https://github.com/stablyai/orca">Orca</a> plugin that follows every agent Orca runs: Claude, Codex and the rest, in every workspace. It jumps you to the one that needs you, answers its permission prompt from the Touch Bar, and sends slash commands straight into its terminal.</p>
     <div class="cta">
-      <a class="btn primary" href="#install">Install</a>
+      <a class="btn primary" href="#get">Install</a>
       <a class="btn ghost" href="https://github.com/keltuo/touchbar-claude-orca">View on GitHub</a>
+    </div>
+    <div class="get" id="get">
+      <h3>Get it: two parts, two installs</h3>
+      <p>The plugin runs inside Orca. The mascot is the Touchbar Claude app on your Mac, and you install it separately.</p>
+      <div class="get-grid">
+        <div>
+          <h4><span class="n">1</span> The plugin, in Orca</h4>
+          <div class="code"><pre>orca plugin install keltuo/touchbar-claude-orca</pre><button class="copy" type="button">Copy</button></div>
+          <p class="hint">Or Orca → Settings → Plugins → <b>Touchbar Claude</b> → Install.</p>
+        </div>
+        <div>
+          <h4><span class="n">2</span> The mascot, on your Touch Bar</h4>
+          <div class="code"><pre>git clone -b orca-support https://github.com/keltuo/touchbar-claude.git
+cd touchbar-claude &amp;&amp; ./install.sh --login</pre><button class="copy" type="button">Copy</button></div>
+          <p class="hint">MacBook Pro with a Touch Bar. The app with Orca support is on <a href="https://github.com/keltuo/touchbar-claude/tree/orca-support">keltuo/touchbar-claude, branch orca-support</a> until it's merged into Touchbar Claude+.</p>
+        </div>
+      </div>
+      <p class="more"><a href="#install">Full steps</a> · <a href="#update">Update</a> · <a href="#uninstall">Uninstall</a></p>
     </div>
     <div class="thanks">
       <b>A thank-you first.</b> This is an add-on to <b><a href="https://github.com/SyedAliAsghar-512/touchbar-claude">Touchbar Claude+</a> by <a href="https://github.com/SyedAliAsghar-512">@SyedAliAsghar-512</a></b>, the Touch Bar app it talks to, which builds on the original <a href="https://github.com/nokzon/touchbar-claude">Touchbar Claude</a> by <a href="https://github.com/nokzon">Janelle Tan</a>. The app, the mascot and its animations are their work. This plugin adds the Orca side. <a href="#credits">Credits</a>
@@ -152,7 +179,7 @@
 
   <section id="features">
     <h2>What it adds</h2>
-    <p class="sub">With the Touchbar Claude+ app on a MacBook Pro with a Touch Bar. The page switcher on the right gets a fourth button, Agents.</p>
+    <p class="sub">With the <a href="https://github.com/keltuo/touchbar-claude/tree/orca-support">Touchbar Claude app with Orca support</a> on a MacBook Pro with a Touch Bar. The page switcher on the right gets a fourth button, Agents.</p>
     <div class="pages">
       <div class="page">
         <div>

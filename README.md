@@ -10,6 +10,24 @@
 
 **Website:** https://keltuo.github.io/touchbar-claude-orca/
 
+> [!IMPORTANT]
+> **Two parts, two installs.** The plugin runs inside Orca. The mascot is the Touchbar Claude app on
+> your Mac, and you install it separately.
+>
+> 1. **The plugin:** in Orca, go to Settings → Plugins, find **Touchbar Claude** and click Install. Or run:
+>    ```sh
+>    orca plugin install keltuo/touchbar-claude-orca
+>    ```
+> 2. **The mascot** (Touch Bar app, MacBook Pro with a Touch Bar) is on
+>    [keltuo/touchbar-claude, branch `orca-support`](https://github.com/keltuo/touchbar-claude/tree/orca-support):
+>    ```sh
+>    git clone -b orca-support https://github.com/keltuo/touchbar-claude.git
+>    cd touchbar-claude && ./install.sh --login
+>    ```
+>
+> The app with Orca support lives on that branch until it's merged into Touchbar Claude+.
+> Full steps: [Install](#install) · [Update](#update) · [Uninstall](#uninstall)
+
 Follow every agent [Orca](https://github.com/stablyai/orca) runs (Claude, Codex and the others,
 in every workspace) without hunting through tabs.
 
@@ -21,7 +39,7 @@ in every workspace) without hunting through tabs.
   agent's terminal. The plugin binds no keyboard shortcut of its own, so it never clashes with yours
   or another plugin's.
 
-**With the [Touchbar Claude+](https://github.com/SyedAliAsghar-512/touchbar-claude) app on a MacBook Pro with a Touch Bar:**
+**With the [Touchbar Claude app with Orca support](https://github.com/keltuo/touchbar-claude/tree/orca-support) on a MacBook Pro with a Touch Bar:**
 
 - The animated mascot follows your Orca agents: Building, Needs you, Done.
 - **Tap** it to jump to the agent's terminal.
