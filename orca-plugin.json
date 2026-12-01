@@ -3,7 +3,7 @@
   "id": "touchbar-claude",
   "name": "Touchbar Claude",
   "version": "0.2.3",
-  "description": "Follow every agent Orca runs from Orca's status bar, and from the MacBook Touch Bar with the Touchbar Claude app: jump to the agent that needs you, answer its permission prompt, send slash commands.",
+  "description": "Follow every agent Orca runs from Orca's status bar, and from the MacBook Touch Bar: jump to the agent that needs you, answer its permission prompt, send slash commands. The Touch Bar mascot is a separate app: github.com/keltuo/touchbar-claude, branch orca-support (see the first screenshot).",
   "author": {
     "name": "keltuo",
     "url": "https://github.com/keltuo"
@@ -18,6 +18,11 @@
   },
   "screenshots": [
     {
+      "path": "docs/images/shot-install.png",
+      "alt": "How to install: the plugin with orca plugin install, the mascot by cloning keltuo/touchbar-claude (branch orca-support) and running ./install.sh",
+      "caption": "Install the plugin in Orca, and the mascot from keltuo/touchbar-claude (branch orca-support)"
+    },
+    {
       "path": "docs/images/shot-prompt.png",
       "alt": "Touch Bar: the mascot says Needs you, Claude needs you in auth, with Yes, Always and No buttons",
       "caption": "Answer permission prompts from the Touch Bar"
@@ -31,11 +36,6 @@
       "path": "docs/images/shot-stats.png",
       "alt": "Touch Bar Stats page: Claude 5 hours 38%, week 22%, Codex 4% and 6%, context 234k of 1M, 14 prompts",
       "caption": "Claude and Codex plan usage on the Stats page"
-    },
-    {
-      "path": "docs/images/shot-working.png",
-      "alt": "Touch Bar: the mascot hammering, Wrangling, Running a command for 1m 5s across 3 sessions",
-      "caption": "Follows every agent in Orca"
     },
     {
       "path": "docs/images/shot-commands.png",

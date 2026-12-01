@@ -167,10 +167,32 @@ shot("shot-prompt.png", "Answer permission prompts", "Yes, Always or No from the
      selected: 0, page: promptPage)
 
 Renderer.workingTitleWidth = NSAttributedString(string: "Wrangling...", attributes: [.font: NSFont.systemFont(ofSize: 14, weight: .semibold)]).size().width
-shot("shot-working.png", "Follows every agent in Orca", "Claude, Codex and the rest, in every workspace. Tap the mascot to jump to its terminal",
-     selected: 0) { c in
-    Renderer.draw(c, bounds: CGRect(x: 0, y: 0, width: pageW, height: 30),
-                  scene: Scene(mood: .working, t: 0.9, title: "Wrangling...", subtitle: "Running a command · 1m 5s · 3 sessions"), compact: false)
+// How to get both parts, as a picture: Orca's plugin page shows the screenshots, not the README.
+png(Int(W), Int(H), "shot-install.png") { c in
+    c.setFillColor(bg); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+    text("Two parts, two installs", 64, .bold, 1, y: 92)
+    text("The plugin runs in Orca. The mascot is the Touchbar Claude app on your Mac.", 30, .medium, 0.6, y: 190)
+    let mono = NSFont.monospacedSystemFont(ofSize: 25, weight: .regular)
+    func step(_ n: String, _ title: String, _ lines: [String], _ hint: String, y: CGFloat) {
+        let x: CGFloat = 150
+        c.setFillColor(CGColor(srgbRed: 0.85, green: 0.47, blue: 0.34, alpha: 1))
+        c.fillEllipse(in: CGRect(x: x, y: y + 4, width: 40, height: 40))
+        let num = NSAttributedString(string: n, attributes: [.font: NSFont.systemFont(ofSize: 24, weight: .bold), .foregroundColor: NSColor(white: 0.12, alpha: 1)])
+        num.draw(at: NSPoint(x: x + 20 - num.size().width / 2, y: y + 24 - num.size().height / 2))
+        text(title, 34, .semibold, 1, y: y + 4, x: x + 58)
+        let box = CGRect(x: x, y: y + 66, width: W - 2 * x, height: CGFloat(lines.count) * 38 + 40)
+        rounded(c, box, 16, fill: CGColor(srgbRed: 0.059, green: 0.059, blue: 0.067, alpha: 1), stroke: line)
+        for (i, l) in lines.enumerated() {
+            NSAttributedString(string: l, attributes: [.font: mono, .foregroundColor: NSColor(white: 0.96, alpha: 1)])
+                .draw(at: NSPoint(x: box.minX + 28, y: box.minY + 20 + CGFloat(i) * 38))
+        }
+        text(hint, 24, .regular, 0.55, y: box.maxY + 16, x: x)
+    }
+    step("1", "The plugin, in Orca", ["orca plugin install keltuo/touchbar-claude-orca"],
+         "Or Orca → Settings → Plugins → Touchbar Claude → Install", y: 280)
+    step("2", "The mascot, on your Touch Bar", ["git clone -b orca-support https://github.com/keltuo/touchbar-claude.git",
+                                               "cd touchbar-claude && ./install.sh --login"],
+         "MacBook Pro with a Touch Bar · github.com/keltuo/touchbar-claude, branch orca-support", y: 560)
 }
 
 shot("shot-agents.png", "Every agent, one tap away", "The agents page: one button per agent, coloured by state. Tap one to switch to it",
