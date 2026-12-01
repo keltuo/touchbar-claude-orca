@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "touchbar-claude",
   "name": "Touchbar Claude",
-  "version": "0.2.3",
+  "version": "0.2.5",
   "description": "Follow every agent Orca runs from Orca's status bar, and from the MacBook Touch Bar: jump to the agent that needs you, answer its permission prompt, send slash commands. The Touch Bar mascot is a separate app: github.com/keltuo/touchbar-claude, branch orca-support (see the first screenshot).",
   "author": {
     "name": "keltuo",
