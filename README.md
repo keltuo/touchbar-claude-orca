@@ -27,6 +27,7 @@ in every workspace) without hunting through tabs.
 - **Agents page:** one button per agent, coloured by state. Tap one to switch to it.
 - **Permission prompts:** when an agent asks, the Touch Bar shows its choices (**Yes**, **Always**, **No**). Tap one to answer.
 - **Slash commands:** go into the Claude agent of the workspace you're looking at. Orca types them, so no macOS Accessibility permission is needed.
+- **Stats page:** your Claude and Codex plan usage (5 hours and week, with reset times), the same numbers Orca's status bar shows, plus context and today's tokens, prompts and sessions, Orca's agents included.
 
 Install the app with its `./install.sh`. It offers to install this plugin too. Until Orca support
 is merged there, it's on the `orca-support` branch of
@@ -37,6 +38,8 @@ Or install only the plugin:
 ```sh
 orca plugin install keltuo/touchbar-claude-orca   # Orca lists what it needs and asks you first
 ```
+
+<img src="docs/images/shot-stats.png" width="640" alt="Touch Bar Stats page: Claude 5 hours 38%, week 22%, Codex 4% and 6%, context 234k of 1M">
 
 <img src="docs/images/shot-agents.png" width="640" alt="Touch Bar agents page: fix-login (Claude, needs you), api (Codex, working), docs (Claude, done), website (Claude, idle)">
 

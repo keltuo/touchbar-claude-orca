@@ -4,9 +4,13 @@
 // Run it through scripts/render-art.sh.
 import Cocoa
 
-// Commands.swift asks who is logged in (for synced skills); the pictures need no account. This
-// stands in for the app's ClaudeAccount (Stats.swift), which pulls in the whole app.
-struct ClaudeAccount { var uuid: String; static func current() -> ClaudeAccount? { nil } }
+// Stats.swift's StatsView names the app's StatusModel (main.swift, which also starts the app).
+// Only StatsRenderer is drawn here, so this stands in for it.
+final class StatusModel {
+    func scene() -> Scene { Scene(mood: .idle, t: 0, title: "", subtitle: "") }
+    func detailInfo() -> (SessionDetails?, Limits?) { (nil, nil) }
+    func accountUsage() -> AccountUsage? { nil }
+}
 
 let args = CommandLine.arguments
 let out = URL(fileURLWithPath: args[1])
@@ -281,3 +285,21 @@ if let path = statusBarShot, let img = NSImage(contentsOfFile: path),
         c.draw(crop, in: CGRect(x: 0, y: 0, width: CGFloat(w), height: CGFloat(h)))
     }
 }
+
+
+// MARK: The Stats page: Claude and Codex plan usage (sample numbers)
+
+let statsPage: (CGContext) -> Void = { c in
+    let now = Date().timeIntervalSince1970
+    Renderer.draw(c, bounds: CGRect(x: 0, y: 0, width: 46, height: 30), scene: Scene(mood: .idle, t: 0.4, title: "", subtitle: ""), compact: true)
+    var u = AccountUsage(at: Date()); u.fiveHour = 38; u.fiveReset = now + 2 * 3600 + 10 * 60; u.week = 22; u.weekReset = now + 4 * 86400 + 3 * 3600
+    var cx = CodexUsage(at: Date()); cx.fiveHour = 4; cx.fiveReset = now + 3600 + 31 * 60; cx.week = 6; cx.weekReset = now + 32 * 3600
+    var d = SessionDetails(); d.contextTokens = 234_000; d.model = "claude-opus-5-5"
+    var l = Limits(); l.contextLimit = 1_000_000
+    var t = TodayStats.Totals(); t.tokens = 11_600_000; t.prompts = 14; t.sessions = 4
+    StatsRenderer.draw(c, bounds: CGRect(x: 0, y: 0, width: pageW, height: 30), account: nil, usage: u, codex: cx,
+                       details: d, limits: l, today: t)
+}
+shot("shot-stats.png", "Plan usage at a glance", "Claude and Codex, 5 hours and week, with reset times: the numbers Orca's status bar shows",
+     selected: 3, page: statsPage)
+strip("strip-stats.png", selected: 3, page: statsPage)

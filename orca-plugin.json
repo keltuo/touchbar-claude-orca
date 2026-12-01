@@ -28,6 +28,11 @@
       "caption": "Every agent, one tap away"
     },
     {
+      "path": "docs/images/shot-stats.png",
+      "alt": "Touch Bar Stats page: Claude 5 hours 38%, week 22%, Codex 4% and 6%, context 234k of 1M, 14 prompts",
+      "caption": "Claude and Codex plan usage on the Stats page"
+    },
+    {
       "path": "docs/images/shot-working.png",
       "alt": "Touch Bar: the mascot hammering, Wrangling, Running a command for 1m 5s across 3 sessions",
       "caption": "Follows every agent in Orca"
