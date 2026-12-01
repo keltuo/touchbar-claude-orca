@@ -6,9 +6,10 @@ import { assert, mockHost, mountWorker, test } from 'orca/testing'
 import { parseAction } from './bridge.ts'
 import { parsePrompt } from './prompt.ts'
 import { AgentBook, statusBar } from './state.ts'
+import { formatTokens, startOfDay, summarize } from './usage.ts'
 import * as main from './worker.ts'
 
-const caps = ['agent:read', 'workspace:read', 'workspace:write', 'terminal:send', 'terminal:read', 'settings:own']
+const caps = ['agent:read', 'workspace:read', 'workspace:write', 'terminal:send', 'terminal:read', 'settings:own', 'history:read']
 const events = ['agent.status.changed', 'workspace.changed', 'workspace.removed']
 const hooks = ['agent.tool.before', 'agent.tool.after']
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -250,5 +251,64 @@ test('settings turn off answers, slash commands and the status bar item', async 
   const bar = host.calls.filter((c: { method: string }) => c.method === 'statusBar.update').pop()
   assert.equal((bar?.params as { visible?: boolean })?.visible, false)
   await worker.deactivate()
+  rmSync(dir, { recursive: true, force: true })
+})
+
+test('sums the tokens of the sessions active since midnight, per agent', () => {
+  const now = new Date(2026, 11, 1, 15, 0).getTime()
+  const midnight = startOfDay(now)
+  const s = summarize(
+    [
+      { agent: 'claude', updatedAt: now - 60_000, totalTokens: 900_000 },
+      { agent: 'codex', updatedAt: midnight + 1, totalTokens: 250_000 },
+      { agent: 'claude', updatedAt: Math.floor((now - 3_600_000) / 1000), totalTokens: 100_000 }, // seconds
+      { agent: 'claude', updatedAt: midnight - 1, totalTokens: 5_000_000 }, // yesterday
+      { agent: 'claude', updatedAt: now, totalTokens: 0 }
+    ],
+    now
+  )
+  assert.equal(s.total, 1_250_000)
+  assert.equal(s.sessions, 3)
+  assert.deepEqual(s.byAgent, [{ agent: 'claude', tokens: 1_000_000 }, { agent: 'codex', tokens: 250_000 }])
+  assert.deepEqual([950, 12_345, 1_250_000, 340_000_000, 3.4e9].map(formatTokens), ['950', '12.3k', '1.3M', '340M', '3.4B'])
+})
+
+test('the status bar shows today\'s tokens, but not while an agent needs you', () => {
+  const now = Date.now()
+  const book = new AgentBook(() => now)
+  const tokens = summarize([{ agent: 'claude', updatedAt: now, totalTokens: 1_200_000 }], now)
+  const ready = statusBar(book, now, tokens)
+  assert.equal(ready.text, 'Ready · 1.2M tok')
+  assert.match(ready.tooltip, /Today: 1.2M tokens in 1 session active since midnight \(Claude 1.2M\)/)
+  book.update({ terminalId: 'a', state: 'blocked' })
+  assert.equal(statusBar(book, now, tokens).text, 'Needs you')
+  assert.equal(statusBar(book, now, null).tooltip.includes('Today'), false)
+})
+
+test('the worker reads the session history for the status bar, and stops when turned off', async () => {
+  const dir = withBridge()
+  const now = Date.now()
+  const host = mockHost({
+    capabilities: caps,
+    results: {
+      'workspace.list': { workspaces: [], truncated: false },
+      'agents.list': { agents: [] },
+      'agent.listSessions': {
+        sessions: [{ sessionId: 's', agent: 'codex', title: 't', workspaceId: null, hostId: 'local', branch: null, createdAt: now, updatedAt: now, messageCount: 4, totalTokens: 42_000, running: false }],
+        truncated: false
+      }
+    }
+  })
+  const worker = await mountWorker(main, { host, events, hooks })
+  await wait(400)
+  const last = () => host.calls.filter((c: { method: string }) => c.method === 'statusBar.update').pop()?.params as { text?: string }
+  assert.equal(last()?.text, 'Ready · 42k tok')
+  await worker.deactivate()
+
+  const off = mockHost({ capabilities: caps, settings: { showTokens: false }, results: { 'workspace.list': { workspaces: [], truncated: false }, 'agents.list': { agents: [] } } })
+  const w2 = await mountWorker(main, { host: off, events, hooks })
+  await wait(400)
+  assert.equal(off.calls.some((c: { method: string }) => c.method === 'agent.listSessions'), false)
+  await w2.deactivate()
   rmSync(dir, { recursive: true, force: true })
 })

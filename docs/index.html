@@ -211,7 +211,7 @@
 
   <section id="statusbar">
     <h2>In Orca's status bar, too</h2>
-    <p class="sub">The plugin works on its own in any Orca, with or without a Touch Bar: a status item says what your agents are doing (<i>Running a command · 1m 5s</i>, <i>Needs you · fix-login</i>, <i>Done in 3m</i>). Hover it for every agent, and click it or press <b>⌘⌥J</b> (Ctrl+Alt+J elsewhere) to jump to the one that needs you.</p>
+    <p class="sub">The plugin works on its own in any Orca, with or without a Touch Bar: a status item says what your agents are doing (<i>Running a command · 1m 5s</i>, <i>Needs you · fix-login</i>, <i>Done in 3m</i>), with today's tokens next to it (<i>Ready · 1.2M tok</i>). Hover it for every agent and the tokens per agent, and click it or press <b>⌘⌥J</b> (Ctrl+Alt+J elsewhere) to jump to the one that needs you.</p>
     <div class="shot status"><img src="images/strip-statusbar.png" alt="Orca's status bar with the plugin's item: Running a command, 1m 0s"></div>
   </section>
 
@@ -238,7 +238,8 @@
           <tr><td>Focus a terminal</td><td>Jump to an agent when you tap.</td></tr>
           <tr><td>Read a terminal</td><td>Only while an agent waits on you: reads the prompt's choices.</td></tr>
           <tr><td>Type into a terminal</td><td>Only a <code>/command</code> you tapped, or a choice that the prompt on screen offers.</td></tr>
-          <tr><td>Its own settings</td><td>Turn the status item, slash commands and prompt answers on or off in Orca → Settings → Plugins.</td></tr>
+          <tr><td>Session history</td><td>Only the token totals of today's agent sessions, for the status item. Never the conversations.</td></tr>
+          <tr><td>Its own settings</td><td>Turn the status item, today's tokens, slash commands and prompt answers on or off in Orca → Settings → Plugins.</td></tr>
         </tbody>
       </table>
     </div>

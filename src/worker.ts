@@ -5,22 +5,26 @@
 import type { OrcaWorkerApi } from 'orca/worker'
 import { Bridge, projectCommands, type InboxAction } from './bridge.ts'
 import { parsePrompt } from './prompt.ts'
+import { summarize, type SessionRow, type TokenSummary } from './usage.ts'
 import { AgentBook, agentName, needsYou, statusBar, type Action, type AgentState, type WorkspaceInfo } from './state.ts'
 
 /** Full rescan (agents that closed, workspaces renamed); events cover everything in between. */
 const RESCAN_MS = 10_000
 /** state.json is rewritten at least this often, so the app can tell the plugin is alive. */
 const HEARTBEAT_MS = 4_000
+/** Today's tokens are re-read this often, and soon after an agent finishes. */
+const TOKENS_MS = 60_000
 /** Claude Code picks a numbered choice on the digit alone; Return would land in the next screen. */
 const ANSWER_WITH_ENTER = false
 
 /** The plugin's settings (contributes.settings), as Orca's Settings page edits them. */
 interface Settings {
   showStatusBar: boolean
+  showTokens: boolean
   sendCommands: boolean
   answerPrompts: boolean
 }
-const DEFAULTS: Settings = { showStatusBar: true, sendCommands: true, answerPrompts: true }
+const DEFAULTS: Settings = { showStatusBar: true, showTokens: true, sendCommands: true, answerPrompts: true }
 
 type AgentListRow = {
   terminalId: string | null
@@ -46,11 +50,17 @@ export default function activate(orca: OrcaWorkerApi): void {
     try {
       const all = (await orca.settings.get()) as Record<string, unknown>
       const pick = (k: keyof Settings) => (typeof all[k] === 'boolean' ? (all[k] as boolean) : DEFAULTS[k])
-      settings = { showStatusBar: pick('showStatusBar'), sendCommands: pick('sendCommands'), answerPrompts: pick('answerPrompts') }
+      settings = {
+        showStatusBar: pick('showStatusBar'),
+        showTokens: pick('showTokens'),
+        sendCommands: pick('sendCommands'),
+        answerPrompts: pick('answerPrompts')
+      }
     } catch (e) {
       log(`settings: ${String(e)}`)
     }
     changed()
+    void refreshTokens()
   }
   const accepts = (): Action[] => [
     'focus',
@@ -69,7 +79,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     } catch (e) {
       log(`cannot write ${bridge.dir}: ${String(e)}`)
     }
-    const bar = { ...statusBar(book, Date.now()), visible: settings.showStatusBar }
+    const bar = { ...statusBar(book, Date.now(), settings.showTokens ? tokens : null), visible: settings.showStatusBar }
     const key = JSON.stringify(bar)
     if (key !== lastBar) {
       lastBar = key
@@ -79,6 +89,36 @@ export default function activate(orca: OrcaWorkerApi): void {
   /** Coalesces bursts (a tool call fires two hooks and a status change) into one write. */
   const changed = () => {
     if (!writeTimer) writeTimer = setTimeout(flush, 120)
+  }
+
+  // MARK: Today's tokens (Agent Session History)
+
+  let tokens: TokenSummary | null = null
+  let tokensWarned = false
+  let tokensTimer: ReturnType<typeof setTimeout> | null = null
+  const refreshTokens = async () => {
+    if (!settings.showTokens) {
+      if (tokens) { tokens = null; changed() }
+      return
+    }
+    try {
+      const r = await call('agent.listSessions', { limit: 200 })
+      const rows: SessionRow[] = (r?.sessions ?? []).map((x: { agent?: string; updatedAt?: number; totalTokens?: number }) => ({
+        agent: x.agent ?? '',
+        updatedAt: x.updatedAt ?? 0,
+        totalTokens: x.totalTokens ?? 0
+      }))
+      const next = summarize(rows, Date.now(), r?.truncated === true)
+      if (JSON.stringify(next) !== JSON.stringify(tokens)) { tokens = next; changed() }
+    } catch (e) {
+      if (!tokensWarned) log(`agent.listSessions: ${String(e)} (today's tokens stay hidden)`)
+      tokensWarned = true
+    }
+  }
+  /** After an agent finishes, its tokens are in the history a moment later. */
+  const tokensSoon = () => {
+    if (tokensTimer) clearTimeout(tokensTimer)
+    tokensTimer = setTimeout(() => void refreshTokens(), 5_000)
   }
 
   // MARK: Permission prompts
@@ -180,6 +220,7 @@ export default function activate(orca: OrcaWorkerApi): void {
       row.projectCommands = commandCache.get(row.path) ?? []
     }
     if (row && needsYou(row.state) && !row.prompt) void readPrompt(row.key)
+    if (row?.state === 'done') tokensSoon()
     // A new terminal, or one in a workspace we haven't listed yet: fill in the rest soon.
     if (row && (!row.agent || !row.workspaceName)) setTimeout(() => void rescan(), 500)
     changed()
@@ -273,12 +314,15 @@ export default function activate(orca: OrcaWorkerApi): void {
   bridge.listen(handle, log)
   const heartbeat = setInterval(flush, HEARTBEAT_MS) // also turns "Done" back into "Ready"
   const scanner = setInterval(() => void rescan(), RESCAN_MS)
+  const tokenTicker = setInterval(() => void refreshTokens(), TOKENS_MS)
   void rescan()
   log(`Touchbar Claude bridge at ${bridge.dir}`)
 
   stop = () => {
     clearInterval(heartbeat)
     clearInterval(scanner)
+    clearInterval(tokenTicker)
+    if (tokensTimer) clearTimeout(tokensTimer)
     if (writeTimer) clearTimeout(writeTimer)
     bridge.close()
     bridge.clearState()

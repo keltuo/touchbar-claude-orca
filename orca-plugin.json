@@ -104,6 +104,13 @@
         "default": true
       },
       {
+        "key": "showTokens",
+        "title": "Show today's tokens in the status bar",
+        "description": "Adds the tokens of the agent sessions active since midnight (e.g. Ready · 1.2M tok), with a breakdown by agent on hover. Read from Orca's Agent Session History: totals only, never the conversations.",
+        "type": "boolean",
+        "default": true
+      },
+      {
         "key": "sendCommands",
         "title": "Let the Touch Bar send slash commands",
         "description": "Tapping a command on the Touch Bar types it into the Claude agent of the workspace you are looking at. Only /commands are ever typed.",
@@ -137,6 +144,9 @@
     },
     {
       "kind": "settings:own"
+    },
+    {
+      "kind": "history:read"
     }
   ]
 }
