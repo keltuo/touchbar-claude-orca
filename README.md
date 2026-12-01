@@ -34,6 +34,14 @@ Install the app with its `./install.sh`. It offers to install this plugin too. U
 is merged there, it's on the `orca-support` branch of
 [keltuo/touchbar-claude](https://github.com/keltuo/touchbar-claude/tree/orca-support).
 
+**Keep the app up to date** as well as the plugin: the Touch Bar side lives in the app. Newer versions
+react to a permission prompt the moment Orca sees it, and name the session that asks next to the
+Yes / Always / No buttons.
+
+```sh
+cd touchbar-claude && git pull && ./install.sh --login
+```
+
 Or install only the plugin:
 
 ```sh

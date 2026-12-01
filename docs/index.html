@@ -160,6 +160,7 @@
           <ul>
             <li>When an agent asks, its choices show up next to the mascot: <b>Yes</b>, <b>Always</b>, <b>No</b></li>
             <li><b>Tap one</b> and it's typed into that agent's terminal</li>
+            <li>The bar names the <b>session that asks</b>, so you know whose prompt you're answering</li>
             <li>Only while that very prompt is on screen. The plugin reads the screen again just before typing</li>
           </ul>
         </div>
@@ -276,7 +277,7 @@ cd touchbar-claude</pre><button class="copy" type="button">Copy</button></div>
         <p>Builds the app, adds the Claude Code hooks (with a backup of your settings), and offers to install the plugin if you skipped step 1. From then on the app appears whenever Claude or an Orca agent is running.</p>
       </div>
     </div>
-    <p class="note">Update the plugin: <code>orca plugin update keltuo.touchbar-claude</code> · Remove it: <code>orca plugin uninstall keltuo.touchbar-claude</code></p>
+    <p class="note">Update the plugin: <code>orca plugin update keltuo.touchbar-claude</code> · Update the app: <code>git pull &amp;&amp; ./install.sh --login</code> in its folder · Remove the plugin: <code>orca plugin uninstall keltuo.touchbar-claude</code></p>
   </section>
 
   <section id="credits">
